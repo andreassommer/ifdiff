@@ -124,7 +124,7 @@ return
         [t_sort_unique, ~, unique_indices] = unique(t_all);
 
         if t_sort_unique(1) < tspan(1) || t_sort_unique(end) > tspan(end)
-            error('Time point is outside of the time interval of the IVP solution.')
+            error('IFDIFF:Sensitivity', 'Time point is outside of the time interval of the IVP solution.')
         end
 
         config = makeConfig();

@@ -25,7 +25,7 @@ config = makeConfig();
 swfreqtol           = config.swfreqtol;              % local switching frequency accepted
 swfreqtol_checklast = config.swfreqtol_checklast;    % compute local switching frequency based on this many of the last switches
 if swfreqtol_checklast < 2
-    error('Bad value: config.swfreqtol_checklast should be a positive integer greater than one.\n');
+    error('IFDIFF:chattering','Bad value: config.swfreqtol_checklast should be a positive integer greater than one.\n');
 end
 swmax               = config.swmax;                  % total amount of switches accepted during integration
     

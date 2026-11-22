@@ -5,7 +5,7 @@ function sensitivities = compute_sensitivity_ENDfull(datahandle, timepoints, sol
 % (analogous for p). This method does not work for time points that coincide with switches. The function errors in this
 % case.
     if ~isempty(intersect(timepoints, sol.switches))
-        error('Calculation of sensitivity at a switch with END_full not possible.')
+        error('IFDIFF:Sensitivity', 'Calculation of sensitivity at a switch with END_full not possible.')
     end
 
     sensData = generateSensData(1);

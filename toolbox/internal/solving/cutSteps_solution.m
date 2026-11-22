@@ -60,7 +60,7 @@ switch solver
         solution.idata.y2(:, t>t_cut)   = [];
 
     otherwise
-        error('The solver is not known to the programm - can not continue.');
+        error('IFDIFF:Solving', 'The solver is not known to the programm - can not continue.');
 end
 
 switch name_solution

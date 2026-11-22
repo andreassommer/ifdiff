@@ -10,7 +10,7 @@ function flags = getJumpIndices_parseDirectionFlags(mtreeobj, indices)
         elseif mtreeobj.T(indices(i), cIndex.kindOfNode) == mtreeobj.K.INT
             flags(i) = str2double(mtreeobj.C{mtreeobj.T(indices(i), cIndex.stringTableIndex)});
         else
-            error('direction flags may be -1, 0, or 1, but found: %s', tree2str(Tree(select(mtreeobj, indices(i)))));
+            error('IFDIFF:Jump', 'direction flags may be -1, 0, or 1, but found: %s', tree2str(Tree(select(mtreeobj, indices(i)))));
         end
     end
 end
