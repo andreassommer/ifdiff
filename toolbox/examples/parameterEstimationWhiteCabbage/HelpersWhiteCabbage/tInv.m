@@ -12,10 +12,10 @@ conf_level = 1 - 0.5*alpha;
 
 % input validation
 if dof <= 0
-    error('Degrees of freedom must be positive');
+    error('IFDIFF:tools', 'Degrees of freedom must be positive');
 end
 if conf_level < 0 || conf_level > 1
-    error('Confidence level must be in (0,1)');
+    error('IFDIFF:tools', 'Confidence level must be in (0,1)');
 end
 
 % at mid-point

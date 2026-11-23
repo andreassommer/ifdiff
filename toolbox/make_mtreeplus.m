@@ -225,7 +225,7 @@ function copyAndPatchMTREEPLUS(fid_src, fid_dest)
    % choose patch helper depending on matlab version (since 2016, all work)
    TESTED = true; UNTESTED = false;
    if     verLessThan('MATLAB', '9.0')
-      error('Incompatible Matlab version.');
+      error('IFDIFF:mtree', 'Incompatible Matlab version.');
    elseif verLessThan('MATLAB', '9.1'),  copyAndPatch__generic(fid_src, fid_dest, UNTESTED);   % Version 9.0  --> 2016a  35
    elseif verLessThan('MATLAB', '9.2'),  copyAndPatch__generic(fid_src, fid_dest, UNTESTED);   % Version 9.1  --> 2016b  36
    elseif verLessThan('MATLAB', '9.3'),  copyAndPatch__generic(fid_src, fid_dest, UNTESTED);   % Version 9.2  --> 2017a  37

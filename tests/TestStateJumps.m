@@ -91,7 +91,7 @@ classdef TestStateJumps < matlab.unittest.TestCase
                 'solver', integrator, ...
                 'options', options);
 
-            testCase.verifyError(@() solveODE(datahandle, [t0 tF], x0, p), '');
+            testCase.verifyError(@() solveODE(datahandle, [t0 tF], x0, p), 'IFDIFF:Jumps');
         end
 
         function testJumpChangesModel(testCase)
