@@ -1,26 +1,24 @@
 function datahandle = createDatahandle(preprocessed)
 
 config = makeConfig();
-preprocessed.path = cd;
 
-preprocessed.path = fullfile(preprocessed.path, config.preprocessedFunctionsDirectoryName);
-if ~exist(preprocessed.path, 'dir')
-    mkdir(preprocessed.path);
-end
+preprocessed.path = fullfile( ...
+    config.SavePreprocessedFunctionsDirectoryTo, ...
+    config.preprocessedFunctionsDirectoryName);
 
-preprocessed.SwitchingFunctions_path = fullfile(preprocessed.path, config.switchingFunctionsDirectoryName);
-if ~exist(preprocessed.SwitchingFunctions_path, 'dir')
-    mkdir(preprocessed.path, config.switchingFunctionsDirectoryName);
-end
+preprocessed.SwitchingFunctions_path = fullfile( ...
+    preprocessed.path, config.switchingFunctionsDirectoryName);
+preprocessed.JumpFunctions_path = fullfile( ...
+    preprocessed.path, config.jump.jumpFunctionsDirectoryName);
+preprocessed.ModelFunctions_path = fullfile( ...
+    preprocessed.path, config.modelFunctionsDirectoryName);
+paths = {preprocessed.path, preprocessed.SwitchingFunctions_path, ...
+    preprocessed.JumpFunctions_path, preprocessed.ModelFunctions_path};
 
-preprocessed.JumpFunctions_path = fullfile(preprocessed.path, config.jump.jumpFunctionsDirectoryName);
-if ~exist(preprocessed.JumpFunctions_path, 'dir')
-    mkdir(preprocessed.path, config.jump.jumpFunctionsDirectoryName);
-end
-
-preprocessed.ModelFunctions_path = fullfile(preprocessed.path, config.modelFunctionsDirectoryName);
-if ~exist(preprocessed.ModelFunctions_path, 'dir')
-    mkdir(preprocessed.path, config.modelFunctionsDirectoryName);
+for i = 1:numel(paths)
+    if ~exist(paths{i}, 'dir')
+        mkdir(paths{i});
+    end
 end
 addpath(genpath(preprocessed.path));
 
