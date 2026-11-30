@@ -89,9 +89,10 @@ end
 
 `ifdiff_breakif(cond)` stops in the debugger if `cond` is true, e.g. `ifdiff_breakif(t > 5)`.
 
+- Passing no argument `ifdiff_breakif()` leads to an unconditional breakpoint.
 - MATLAB stops **inside** `ifdiff_breakif`. Type `dbup` to get to the workspace of your RHS.
 - The call is also kept in the generated switching functions, so MATLAB may stop there as well.
   The RHS is also called more often than you might expect (e.g. for rejected integration steps
   and switching point detection).
 - Variables used in `cond` are kept in the generated functions, just like with `ifdiff_keepvar`.
-- `cond` should be a scalar logical.
+- `cond` should be a scalar logical or empty.
