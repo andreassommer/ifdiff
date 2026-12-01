@@ -15,7 +15,7 @@ function tf = mtree_ifnode_has_ifdiff_ignore(ifnode)
 
     is_ifnode = (ifnode.T(ifnode.IX, cIndex.kindOfNode) == ifnode.K.IF);
     if ~is_ifnode
-        error('Input node must be of type ''IF'', but is of type %s', kind(node));
+        error('IFDIFF:mtree', 'Input node must be of type ''IF'', but is of type %s', kind(node));
     end
 
     first_body_node = Body(Arg(ifnode));

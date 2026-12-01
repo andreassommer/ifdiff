@@ -4,7 +4,7 @@ function prepareDatahandleForIntegration_checkRhs(datahandle)
 data = datahandle.getData(); 
 
 if ~(nargin(str2func(data.mtreeplus{1,1})) == 3)
-    error('Right-hand-side needs to have input structured like (time, state, parameter), i.e. (t,y,p)')
+    error('IFDIFF:Datahandle', 'Right-hand-side needs to have input structured like (time, state, parameter), i.e. (t,y,p)')
 end 
 
 

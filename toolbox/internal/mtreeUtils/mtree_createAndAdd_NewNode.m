@@ -85,7 +85,7 @@ rIndex_new_row = length(mtreeobj.IX) + 1;
 % check if there is any input for to/to_type.
 if ~isempty(varargin)  
     if length(varargin) == 1
-        error('Got argument ''to'', but missing argument ''to_type''.');
+        error('IFDIFF:mtree', 'Got argument ''to'', but missing argument ''to_type''.');
     end
 
     to = varargin{1};

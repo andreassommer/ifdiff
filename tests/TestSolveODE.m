@@ -102,7 +102,7 @@ classdef TestSolveODE < matlab.unittest.TestCase
             
             datahandle = prepareDatahandleForIntegration(@rhsStartInSwitchingPoint, 'integrator', @ode45, 'options', options);
             testCase.verifyError(@() solveODE(datahandle, tspan, x0, p), ...
-                                'solveODE_firstTime:StartInSwitchingPoint')
+                                'IFDIFF:Solving:StartInSwitchingPoint')
         end
     end
 end
