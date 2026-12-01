@@ -114,7 +114,7 @@ config.modelFunctionNamePrefix = 'submodel_';
 
 % Location where the automatically generated directories are saved to 
 toolboxDir = fileparts(mfilename('fullpath'));
-config.SavePreprocessedFunctionsDirectoryTo = fileparts(toolboxDir);
+config.savePreprocessedFunctionsDirectoryTo = fileparts(toolboxDir);
 
 % A condition will be ignored by IFDIFF if it contains at least one of the following strings:
 config.forbiddenConditionStrings = {'nargin', 'nargout', 'isempty', 'isnan', 'isnumeric'};

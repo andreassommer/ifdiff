@@ -2,24 +2,25 @@ function datahandle = createDatahandle(preprocessed)
 
 config = makeConfig();
 
-preprocessed.path = fullfile( ...
-    config.SavePreprocessedFunctionsDirectoryTo, ...
+% build the output directories for preprocessed functions
+preprocessed.path = fullfile(config.savePreprocessedFunctionsDirectoryTo, ...
     config.preprocessedFunctionsDirectoryName);
-
-preprocessed.SwitchingFunctions_path = fullfile( ...
+preprocessed.SwitchingFunctionsPath = fullfile( ...
     preprocessed.path, config.switchingFunctionsDirectoryName);
-preprocessed.JumpFunctions_path = fullfile( ...
+preprocessed.JumpFunctionsPath = fullfile( ...
     preprocessed.path, config.jump.jumpFunctionsDirectoryName);
-preprocessed.ModelFunctions_path = fullfile( ...
+preprocessed.ModelFunctionsPath = fullfile( ...
     preprocessed.path, config.modelFunctionsDirectoryName);
-paths = {preprocessed.path, preprocessed.SwitchingFunctions_path, ...
-    preprocessed.JumpFunctions_path, preprocessed.ModelFunctions_path};
-
+% collect all required directories for creation checks
+paths = {preprocessed.path, preprocessed.SwitchingFunctionsPath, ...
+    preprocessed.JumpFunctionsPath, preprocessed.ModelFunctionsPath};
+% create any missing directories before using the paths
 for i = 1:numel(paths)
     if ~exist(paths{i}, 'dir')
         mkdir(paths{i});
     end
 end
+% add the preprocessed tree and subfolders to path
 addpath(genpath(preprocessed.path));
 
 % export rhs
@@ -50,9 +51,9 @@ data.mtreeplus(:,1) = preprocessed.rhs(1:3,:);
 data.mtreeplus(:,2:end) = preprocessed.fcn(1:3,:);
 
 data.paths.preprocessed_rhs = preprocessed.path;
-data.paths.preprocessed_switchingFunction = preprocessed.SwitchingFunctions_path;
-data.paths.preprocessed_jumpFunction = preprocessed.JumpFunctions_path;
-data.paths.preprocessed_modelFunction = preprocessed.ModelFunctions_path;
+data.paths.preprocessed_switchingFunction = preprocessed.SwitchingFunctionsPath;
+data.paths.preprocessed_jumpFunction = preprocessed.JumpFunctionsPath;
+data.paths.preprocessed_modelFunction = preprocessed.ModelFunctionsPath;
 
 data.caseCtrlif = config.caseCtrlif.default;
 
