@@ -112,9 +112,46 @@ config.switchingFunctionsDirectoryName    = 'SwitchingFunctions';
 config.modelFunctionsDirectoryName        = 'SubmodelFunctions';
 config.modelFunctionNamePrefix = 'submodel_';
 
-% Location where the automatically generated directories are saved to 
+% Location where the automatically generated directories are saved to:
+%   'internal'    - one level above the directory containing this Config file
+%   'userdefined' - the directory given in config.userDefinedFolder
+%   'local'       - the folder where the right-hand-side function is stored
+%                    (resolved later in createDatahandle)
+config.FolderToUse       = 'local';
+config.userDefinedFolder = '~/testFolder'; % only used if FolderToUse = 'userdefined',
+                                 % e.g. '~/testFolder'
+
+% Resolve the target folder
 toolboxDir = fileparts(mfilename('fullpath'));
-config.savePreprocessedFunctionsDirectoryTo = fileparts(toolboxDir);
+switch lower(char(config.FolderToUse))
+    case 'internal'
+        config.savePreprocessedFunctionsDirectoryTo = fileparts(toolboxDir);
+
+    case 'userdefined'
+        userDir = char(config.userDefinedFolder);
+        if isempty(strtrim(userDir))
+            error('IFDIFF:Config:UserFolderMissing', ...
+                  'config.FolderToUse is ''userdefined'' but was left empty.');
+        end
+        % create the user folder if it does not exist yet
+        if ~isfolder(userDir)
+            [ok, msg] = mkdir(userDir);
+            if ~ok
+                error('IFDIFF:Config:CannotCreateUserFolder', ...
+                    'Could not create folder "%s": %s', userDir, msg);
+            end
+        end
+        config.savePreprocessedFunctionsDirectoryTo = userDir;
+
+     case 'local'
+        % depends on the rhs function, so it is set in createDatahandle
+        config.savePreprocessedFunctionsDirectoryTo = '';
+
+    otherwise
+        error('IFDIFF:Config:InvalidFolderToUse', ...
+            'config.FolderToUse must be ''internal'' or ''userdefined'' (got "%s").', ...
+            char(config.FolderToUse));
+end
 
 % A condition will be ignored by IFDIFF if it contains at least one of the following strings:
 config.forbiddenConditionStrings = {'nargin', 'nargout', 'isempty', 'isnan', 'isnumeric'};

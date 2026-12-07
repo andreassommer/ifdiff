@@ -2,22 +2,30 @@ function datahandle = createDatahandle(preprocessed)
 
 config = makeConfig();
 
+% decide where the generated directories go
+if strcmpi(char(config.FolderToUse), 'local')
+    %rp = regexprep(char(preprocessed.rhs_path), '[/\\]+$', '');
+    baseDir = char(preprocessed.rhs_path);
+else
+    baseDir = config.savePreprocessedFunctionsDirectoryTo;
+end
+
 % build the output directories for preprocessed functions
-preprocessed.path = fullfile(config.savePreprocessedFunctionsDirectoryTo, ...
-    config.preprocessedFunctionsDirectoryName);
-preprocessed.SwitchingFunctionsPath = fullfile( ...
-    preprocessed.path, config.switchingFunctionsDirectoryName);
-preprocessed.JumpFunctionsPath = fullfile( ...
-    preprocessed.path, config.jump.jumpFunctionsDirectoryName);
-preprocessed.ModelFunctionsPath = fullfile( ...
-    preprocessed.path, config.modelFunctionsDirectoryName);
+preprocessed.path = fullfile(baseDir, config.preprocessedFunctionsDirectoryName);
+preprocessed.SwitchingFunctionsPath = fullfile(preprocessed.path, config.switchingFunctionsDirectoryName);
+preprocessed.JumpFunctionsPath      = fullfile(preprocessed.path, config.jump.jumpFunctionsDirectoryName);
+preprocessed.ModelFunctionsPath     = fullfile(preprocessed.path, config.modelFunctionsDirectoryName);
 % collect all required directories for creation checks
 paths = {preprocessed.path, preprocessed.SwitchingFunctionsPath, ...
-    preprocessed.JumpFunctionsPath, preprocessed.ModelFunctionsPath};
+         preprocessed.JumpFunctionsPath, preprocessed.ModelFunctionsPath};
 % create any missing directories before using the paths
 for i = 1:numel(paths)
-    if ~exist(paths{i}, 'dir')
-        mkdir(paths{i});
+    if ~isfolder(paths{i})
+        [ok, msg] = mkdir(paths{i});
+        if ~ok
+            error('IFDIFF:createDatahandle:MkdirFailed', ...
+                'Could not create folder "%s": %s', paths{i}, msg);
+        end
     end
 end
 % add the preprocessed tree and subfolders to path
@@ -25,6 +33,13 @@ addpath(genpath(preprocessed.path));
 
 % export rhs
 filepath_rhs = fullfile(preprocessed.path, [preprocessed.rhs{2,1}, '.m']);
+
+% Test Code (needs to be removed later)
+fprintf('baseDir:   [%s]\n', baseDir);
+fprintf('path:      [%s]\n', preprocessed.path);
+fprintf('file:      [%s]\n', filepath_rhs);
+fprintf('folder exists: %d\n', isfolder(preprocessed.path));
+
 tempFile = fopen(filepath_rhs, 'w');
 treeStr = preprocessed.rhs{3,1}.tree2str;
 % fprintf doesn't write the raw chars by default, which we want here however
