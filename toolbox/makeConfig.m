@@ -112,7 +112,7 @@ config.switchingFunctionsDirectoryName    = 'SwitchingFunctions';
 config.modelFunctionsDirectoryName        = 'SubmodelFunctions';
 config.modelFunctionNamePrefix = 'submodel_';
 
-% Location where the automatically generated directories are saved to:
+% FolderToUse - Location where the automatically generated directories are saved to:
 %   'internal'    - one level above the directory containing this Config file
 %   'userdefined' - the directory given in config.userDefinedFolder
 %   'local'       - the folder where the right-hand-side function is stored
