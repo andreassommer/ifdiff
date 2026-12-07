@@ -112,18 +112,17 @@ config.switchingFunctionsDirectoryName    = 'SwitchingFunctions';
 config.modelFunctionsDirectoryName        = 'SubmodelFunctions';
 config.modelFunctionNamePrefix = 'submodel_';
 
-% FolderToUse - Location where the automatically generated directories are saved to:
-%   'internal'    - one level above the directory containing this Config file
-%   'userdefined' - the directory given in config.userDefinedFolder
-%   'local'       - the folder where the right-hand-side function is stored
-%                    (resolved later in createDatahandle)
-config.FolderToUse       = 'local';
-config.userDefinedFolder = '~/testFolder'; % only used if FolderToUse = 'userdefined',
-                                 % e.g. '~/testFolder'
-
+% folderToUse - Location where the automatically generated directories are saved to:
+%   'internal'    - use one level above the directory containing this config file
+%   'userdefined' - use the directory given in config.userDefinedFolder
+%   'local'       - use the folder where the right-hand-side function is stored
+config.folderToUse       = 'local';
+config.userDefinedFolder = '~/testFolder'; % only used if folderToUse = 'userdefined',
+                                           % e.g. '~/YourFolder' on Linux/macOS 
+                                           %      'C:\YourFolder on Windows
 % Resolve the target folder
 toolboxDir = fileparts(mfilename('fullpath'));
-switch lower(char(config.FolderToUse))
+switch lower(char(config.folderToUse))
     case 'internal'
         config.savePreprocessedFunctionsDirectoryTo = fileparts(toolboxDir);
 
@@ -131,7 +130,7 @@ switch lower(char(config.FolderToUse))
         userDir = char(config.userDefinedFolder);
         if isempty(strtrim(userDir))
             error('IFDIFF:Config:UserFolderMissing', ...
-                  'config.FolderToUse is ''userdefined'' but was left empty.');
+                  'config.folderToUse is ''userdefined'' but was left empty.');
         end
         % create the user folder if it does not exist yet
         if ~isfolder(userDir)
@@ -150,7 +149,7 @@ switch lower(char(config.FolderToUse))
     otherwise
         error('IFDIFF:Config:InvalidFolderToUse', ...
             'config.FolderToUse must be ''internal'' or ''userdefined'' (got "%s").', ...
-            char(config.FolderToUse));
+            char(config.folderToUse));
 end
 
 % A condition will be ignored by IFDIFF if it contains at least one of the following strings:

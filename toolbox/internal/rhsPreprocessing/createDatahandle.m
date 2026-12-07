@@ -2,9 +2,9 @@ function datahandle = createDatahandle(preprocessed)
 
 config = makeConfig();
 
-% decide where the generated directories go
-if strcmpi(char(config.FolderToUse), 'local')
-    %rp = regexprep(char(preprocessed.rhs_path), '[/\\]+$', '');
+% if local flag in chosen in config, use the rhs directory to put
+% the preprocessed function directories in
+if strcmpi(char(config.folderToUse), 'local')
     baseDir = char(preprocessed.rhs_path);
 else
     baseDir = config.savePreprocessedFunctionsDirectoryTo;
@@ -15,6 +15,7 @@ preprocessed.path = fullfile(baseDir, config.preprocessedFunctionsDirectoryName)
 preprocessed.SwitchingFunctionsPath = fullfile(preprocessed.path, config.switchingFunctionsDirectoryName);
 preprocessed.JumpFunctionsPath      = fullfile(preprocessed.path, config.jump.jumpFunctionsDirectoryName);
 preprocessed.ModelFunctionsPath     = fullfile(preprocessed.path, config.modelFunctionsDirectoryName);
+
 % collect all required directories for creation checks
 paths = {preprocessed.path, preprocessed.SwitchingFunctionsPath, ...
          preprocessed.JumpFunctionsPath, preprocessed.ModelFunctionsPath};
@@ -34,11 +35,11 @@ addpath(genpath(preprocessed.path));
 % export rhs
 filepath_rhs = fullfile(preprocessed.path, [preprocessed.rhs{2,1}, '.m']);
 
-% Test Code (needs to be removed later)
-fprintf('baseDir:   [%s]\n', baseDir);
-fprintf('path:      [%s]\n', preprocessed.path);
-fprintf('file:      [%s]\n', filepath_rhs);
-fprintf('folder exists: %d\n', isfolder(preprocessed.path));
+% Debug Code (needs to be removed later)
+% fprintf('baseDir:   [%s]\n', baseDir);
+% fprintf('path:      [%s]\n', preprocessed.path);
+% fprintf('file:      [%s]\n', filepath_rhs);
+% fprintf('folder exists: %d\n', isfolder(preprocessed.path));
 
 tempFile = fopen(filepath_rhs, 'w');
 treeStr = preprocessed.rhs{3,1}.tree2str;

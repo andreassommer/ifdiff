@@ -30,7 +30,6 @@ preprocessed.rhs{4,1} = [mtree_getIgnoredIfs(preprocessed.rhs{3,1}) mtree_getJum
 
 % most of the magic is done here: transform the rhs and the functions that are called within rhs
 preprocessed = preprocess_rhs(preprocessed);
-disp(preprocessed.rhs_path) %%%%%
 
 % Check whether a ctrlif was added during preprocessing.
 if preprocessed.ctrlif_index == 1
