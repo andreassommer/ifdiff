@@ -116,7 +116,7 @@ config.modelFunctionNamePrefix = 'submodel_';
 %   'internal'    - use one level above the directory containing this config file
 %   'userdefined' - use the directory given in config.userDefinedFolder
 %   'local'       - use the folder where the right-hand-side function is stored
-config.folderToUse       = 'local';
+config.folderToUse       = 'userdefined';
 config.userDefinedFolder = '~/UserFolder'; % only used if folderToUse = 'userdefined',
                                            % e.g. '~/UserFolder' on Linux/macOS 
                                            %      'C:\UserFolder' on Windows
@@ -136,12 +136,12 @@ switch lower(char(config.folderToUse))
            error('IFDIFF:Config:UserFolderMissing', ...
                  'config.folderToUse is ''userdefined'' but was left empty.');
         end
-        % if userdefinied folder does not exist display a warning
-        % and create the userdefinied folder 
+        % if user-defined folder does not exist display a warning
+        % and create the userdefined folder 
         if ~isfolder(userDir)
             warning('IFDIFF:Config:UserFolderDoesNotExist', ...
-                   ['The userdefinied folder (config.userDefinedFolder) for storing ', ...
-                    'the automatically generated functions does not exist and will be created.']);
+                   ['The user-defined folder "%s" (config.userDefinedFolder) for storing ', ...
+                    'the automatically generated functions does not exist and will be created'], userDir);
             [ok, msg] = mkdir(userDir);
             if ~ok
                 error('IFDIFF:Config:CannotCreateUserFolder', ...

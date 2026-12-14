@@ -35,12 +35,6 @@ addpath(genpath(preprocessed.path));
 % export rhs
 filepath_rhs = fullfile(preprocessed.path, [preprocessed.rhs{2,1}, '.m']);
 
-% Debug Code (needs to be removed later)
-% fprintf('baseDir:   [%s]\n', baseDir);
-% fprintf('path:      [%s]\n', preprocessed.path);
-% fprintf('file:      [%s]\n', filepath_rhs);
-% fprintf('folder exists: %d\n', isfolder(preprocessed.path));
-
 tempFile = fopen(filepath_rhs, 'w');
 treeStr = preprocessed.rhs{3,1}.tree2str;
 % fprintf doesn't write the raw chars by default, which we want here however
