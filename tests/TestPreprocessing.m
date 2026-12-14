@@ -87,6 +87,50 @@ classdef TestPreprocessing < matlab.unittest.TestCase
             testCase.verifyEqual(sol.switches, switches, 'AbsTol', 1e-8);
             testCase.verifyEqual(deval(sol, tspan(end)), xEnd, 'AbsTol', 1e-6);
         end
+
+        function testTransitiveFunctions(testCase)
+            % Test directory storing of automatically generated functions
+
+            % setup (similar to Canonical Example)
+            integrator = @ode45;
+            t0 = 0;
+            tf = 20;
+            timeinterval = [t0,tf];
+            initstates   = [1  0 ];
+            p            = 5.437;
+            odeoptions = odeset( 'AbsTol', 1e-20, 'RelTol', 1e-12, 'MaxStep', 1000);
+            
+            dhandleTransitive = prepareDatahandleForIntegration(@testPreprocessingOuterfunction, ...,
+                'integrator', integrator, 'options', odeoptions);
+            dhandleCanonical  = prepareDatahandleForIntegration(@rhsCanonicalExample, ...
+                'integrator', integrator, 'options', odeoptions);
+             
+            solCanonical  = solveODE(dhandleCanonical, timeinterval, initstates, p);
+            solTransitive = solveODE(dhandleTransitive, timeinterval, initstates, p);
+            solPlain      = ode45(@testPreprocessingOuterfunction, timeinterval, initstates, odeoptions, p);
+            
+            t  = linspace(t0, tf, 1000);
+            y1 = deval(solCanonical,  t);
+            y2 = deval(solTransitive, t);
+            y3 = deval(solPlain, t);
+            tol = 1e-14;
+
+            % preprocessed transitive chain must use the same time grid as the canonical example
+            testCase.verifyEqual(solTransitive.x, solCanonical.x, ...
+                                'Time meshes of canonical and transitive solution differ');
+            
+            % states at the solver grid points must coincide
+            testCase.verifyEqual(solTransitive.y, solCanonical.y, 'AbsTol', tol, ...
+                                 'Mesh states of canonical and transitive solution differ');
+            
+            % states on the common evaluation grid must match
+            testCase.verifyEqual(y2, y1, 'AbsTol', tol, ...
+                                'Interpolated states of canonical and transitive solution differ');
+            
+            % plain ode45 without preprocessing must not match
+            testCase.verifyGreaterThan(max(abs(y3 - y1), [], 'all'), tol, ...
+                                      'Test cannot detect missing preprocessing');
+        end
     end
 end
 
