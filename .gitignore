@@ -15,6 +15,9 @@ tmp/
 # Matlab binaries e.g. matrix files
 *.mat
 
+# Matlab figure files
+*.fig
+
 # Packaged app and toolbox files
 *.mlappinstall
 *.mltbx
