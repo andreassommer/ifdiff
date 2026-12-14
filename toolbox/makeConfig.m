@@ -117,39 +117,47 @@ config.modelFunctionNamePrefix = 'submodel_';
 %   'userdefined' - use the directory given in config.userDefinedFolder
 %   'local'       - use the folder where the right-hand-side function is stored
 config.folderToUse       = 'local';
-config.userDefinedFolder = '~/testFolder'; % only used if folderToUse = 'userdefined',
-                                           % e.g. '~/YourFolder' on Linux/macOS 
-                                           %      'C:\YourFolder on Windows
-% Resolve the target folder
-toolboxDir = fileparts(mfilename('fullpath'));
+config.userDefinedFolder = '~/UserFolder'; % only used if folderToUse = 'userdefined',
+                                           % e.g. '~/UserFolder' on Linux/macOS 
+                                           %      'C:\UserFolder' on Windows
+                                      
+% Resolve folderToUse flag
 switch lower(char(config.folderToUse))
+
     case 'internal'
+        % use parent directory of toolbox directory (where this config file
+        % is)
+        toolboxDir = fileparts(mfilename('fullpath'));
         config.savePreprocessedFunctionsDirectoryTo = fileparts(toolboxDir);
 
     case 'userdefined'
         userDir = char(config.userDefinedFolder);
         if isempty(strtrim(userDir))
-            error('IFDIFF:Config:UserFolderMissing', ...
-                  'config.folderToUse is ''userdefined'' but was left empty.');
+           error('IFDIFF:Config:UserFolderMissing', ...
+                 'config.folderToUse is ''userdefined'' but was left empty.');
         end
-        % create the user folder if it does not exist yet
+        % if userdefinied folder does not exist display a warning
+        % and create the userdefinied folder 
         if ~isfolder(userDir)
+            warning('IFDIFF:Config:UserFolderDoesNotExist', ...
+                   ['The userdefinied folder (config.userDefinedFolder) for storing ', ...
+                    'the automatically generated functions does not exist and will be created.']);
             [ok, msg] = mkdir(userDir);
             if ~ok
                 error('IFDIFF:Config:CannotCreateUserFolder', ...
-                    'Could not create folder "%s": %s', userDir, msg);
+                      'Could not create folder "%s": %s', userDir, msg);
             end
         end
         config.savePreprocessedFunctionsDirectoryTo = userDir;
 
      case 'local'
-        % depends on the rhs function, so it is set in createDatahandle
+        % depends on the location of rhs function, so is set in createDatahandle
         config.savePreprocessedFunctionsDirectoryTo = '';
 
-    otherwise
+     otherwise
         error('IFDIFF:Config:InvalidFolderToUse', ...
-            'config.FolderToUse must be ''internal'' or ''userdefined'' (got "%s").', ...
-            char(config.folderToUse));
+             ['config.FolderToUse must be set to ''internal'', ''local'', ' ...
+              'or ''userdefined'' (but got ''%s'').'], char(config.folderToUse));
 end
 
 % A condition will be ignored by IFDIFF if it contains at least one of the following strings:

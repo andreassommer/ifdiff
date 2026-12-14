@@ -2,7 +2,7 @@ function datahandle = createDatahandle(preprocessed)
 
 config = makeConfig();
 
-% if local flag in chosen in config, use the rhs directory to put
+% if 'local' flag in chosen in config, use the rhs directory to put
 % the preprocessed function directories in
 if strcmpi(char(config.folderToUse), 'local')
     baseDir = char(preprocessed.rhs_path);
@@ -25,7 +25,7 @@ for i = 1:numel(paths)
         [ok, msg] = mkdir(paths{i});
         if ~ok
             error('IFDIFF:createDatahandle:MkdirFailed', ...
-                'Could not create folder "%s": %s', paths{i}, msg);
+                  'Could not create folder "%s": %s', paths{i}, msg);
         end
     end
 end
