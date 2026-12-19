@@ -67,9 +67,5 @@ data.paths.preprocessed_modelFunction = preprocessed.ModelFunctionsPath;
 
 data.caseCtrlif = config.caseCtrlif.default;
 
-% add date information to datahandle
-rhsPath = dir(preprocessed.rhs_path);
-data.lastedited = rhsPath.datenum;
-
 datahandle = makeClosure(data);
 end

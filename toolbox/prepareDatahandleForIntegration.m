@@ -31,11 +31,28 @@ function datahandle = prepareDatahandleForIntegration(rhs, varargin)
 %See also SOLVEODE.
 
 config = makeConfig();
+rhsFilename  = prepareDatahandleForIntegration_getRhsFilename(rhs);
+preprocessed = preprocess(rhsFilename);
 
-preprocessed = preprocess(prepareDatahandleForIntegration_getRhsFilename(rhs));
+% collect the original source files: the rhs plus every transitively called function
+srcFiles = {fullfile(char(preprocessed.rhs_path), [rhsFilename, '.m'])};
+for i = 1:size(preprocessed.fcn, 2)
+    f = which(char(preprocessed.fcn{2,i}));
+    if endsWith(f, '.m')              % local functions have no file of their own
+        srcFiles{end+1} = f;          %#ok<AGROW>
+    end
+end
+assert(all(cellfun(@isfile, srcFiles)), 'IFDIFF:prepare:RhsNotFound', ...
+       'Cannot find all source files of the rhs.');
 
-% Prepare integration, initialize struct.
 datahandle = createDatahandle(preprocessed);
+
+data = datahandle.getData();
+data.rhsInput    = rhs;
+data.prepareArgs = varargin;
+data.sourceFiles = srcFiles;
+data.lastedited  = max(cellfun(@(f) dir(f).datenum, srcFiles));
+datahandle.setData(data);
 
 % Set function handles for RHS and OutputFcn and handle varargin (odeOptions, integrator).
 prepareDatahandleForIntegration_setUpIntegrator(datahandle, varargin{:});
