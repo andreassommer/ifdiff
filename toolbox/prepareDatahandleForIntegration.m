@@ -31,11 +31,37 @@ function datahandle = prepareDatahandleForIntegration(rhs, varargin)
 %See also SOLVEODE.
 
 config = makeConfig();
+rhsFilename  = prepareDatahandleForIntegration_getRhsFilename(rhs);
+preprocessed = preprocess(rhsFilename);
 
-preprocessed = preprocess(prepareDatahandleForIntegration_getRhsFilename(rhs));
+% original source files: rhs and all functions it calls
+srcFiles = {fullfile(char(preprocessed.rhs_path), [rhsFilename, '.m'])};
+for i = 1:size(preprocessed.fcn, 2)
+    origName = char(preprocessed.fcn{1, i});
+    f = which(origName);
+    if endsWith(f, '.m')
+        srcFiles{end+1} = f; %#ok<AGROW>
+    end
+end
+assert(all(cellfun(@isfile, srcFiles)), 'IFDIFF:prepare:RhsNotFound', ...
+       'Cannot find all source files of the rhs.');
 
-% Prepare integration, initialize struct.
 datahandle = createDatahandle(preprocessed);
+
+data = datahandle.getData();
+data.rhsInput    = rhs;
+data.prepareArgs = varargin;
+
+% date checks for regenerating switching functions on rhs edit
+data.sourceFiles = srcFiles;
+data.lastedited  = getNewestSourceDate(srcFiles);
+datahandle.setData(data);
+
+% do not reuse generated functions that predate the last edit of any source file
+removeFilesOlderThan(data.paths.preprocessed_switchingFunction, data.lastedited);
+removeFilesOlderThan(data.paths.preprocessed_jumpFunction,      data.lastedited);
+removeFilesOlderThan(data.paths.preprocessed_modelFunction,     data.lastedited);
+
 
 % Set function handles for RHS and OutputFcn and handle varargin (odeOptions, integrator).
 prepareDatahandleForIntegration_setUpIntegrator(datahandle, varargin{:});

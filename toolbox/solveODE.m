@@ -17,6 +17,14 @@ function varargout = solveODE(datahandle, tspan, initialvalues, parameters)
 % nargout = 2 -> ode solution object and datahandle with all data.
 
 config = makeConfig;
+data = datahandle.getData();
+
+% date checks for regenerating switching functions on rhs edit
+if getNewestSourceDate(data.sourceFiles) > data.lastedited
+    % rhs or a called function was edited after this datahandle was prepared
+    datahandle = prepareDatahandleForIntegration(data.rhsInput, data.prepareArgs{:});
+end
+
 initDatahandleFields(datahandle, tspan, initialvalues, parameters);
 
 solveODE_firstTime(datahandle)
