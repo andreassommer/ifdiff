@@ -133,8 +133,8 @@ classdef TestPreprocessing < matlab.unittest.TestCase
         end
 
         function testDeletesOlderFiles(testCase)
-            % test for the function removeFilesOlderThan for deleting
-            % outdated rhs files
+            % separated test for removeFilesOlderThan for deleting
+            % outdated files
 
             % create temporary directory.
             testDir = fileparts(mfilename('fullpath'));
@@ -177,7 +177,9 @@ classdef TestPreprocessing < matlab.unittest.TestCase
         end
 
         function testRegenerateSwitchingFunctions(testCase)
-            %
+            % test for deleting outdated switching function files
+            % in complete program flow with datahandle generation and
+            % solving
         
             % setup (similar to Canonical Example)
             integrator = @ode45;
@@ -204,9 +206,18 @@ classdef TestPreprocessing < matlab.unittest.TestCase
         
             % modify rhs
             pause(1.1);
-        
+
             rhsFile = data.sourceFiles{1};
-        
+
+            % Create backup of original RHS.
+            backup = fileread(rhsFile);
+            
+            % Automatically restore original file when test finishes.
+            cleanup = onCleanup(@() restoreFile(rhsFile, backup));
+            
+            % Modify RHS.
+            pause(1.1);
+            
             fid = fopen(rhsFile, 'a');
             fprintf(fid, '\n%% Modification for regeneration test\n');
             fclose(fid);
