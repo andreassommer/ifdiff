@@ -17,28 +17,15 @@ function varargout = solveODE(datahandle, tspan, initialvalues, parameters)
 % nargout = 2 -> ode solution object and datahandle with all data.
 
 config = makeConfig;
-initDatahandleFields(datahandle, tspan, initialvalues, parameters);
-
-% check if unprocessed rhs file is newer than switching function file
-% if yes, do the preprocessing again (by calling
-% prepareDatahandleForIntegration with new rhs and same varargin)
-
 data = datahandle.getData();
-swFiles = dir(fullfile(data.paths.preprocessed_switchingFunction, '**', '*.m'));
-swFiles = swFiles(~[swFiles.isdir]);
-if ~isempty(swFiles)
-    srcDates = zeros(1, numel(data.sourceFiles));
-    for k = 1:numel(data.sourceFiles)
-        info = dir(data.sourceFiles{k});
-        if isempty(info)
-            error('IFDIFF:solveODE:RhsMissing', 'Source file "%s" no longer exists.', data.sourceFiles{k});
-        end
-        srcDates(k) = info.datenum;
-    end
-    if max(srcDates) > min([swFiles.datenum])
-        datahandle = prepareDatahandleForIntegration(data.rhsInput, data.prepareArgs{:});
-    end
+
+% date checks for regenerating switching functions on rhs edit
+if getNewestSourceDate(data.sourceFiles) > data.lastedited
+    % rhs or a called function was edited after this datahandle was prepared
+    datahandle = prepareDatahandleForIntegration(data.rhsInput, data.prepareArgs{:});
 end
+
+initDatahandleFields(datahandle, tspan, initialvalues, parameters);
 
 solveODE_firstTime(datahandle)
 switch_detected = checkForSwitchingIndices(datahandle);

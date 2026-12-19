@@ -100,7 +100,7 @@ classdef TestPreprocessing < matlab.unittest.TestCase
             p            = 5.437;
             odeoptions = odeset( 'AbsTol', 1e-20, 'RelTol', 1e-12, 'MaxStep', 1000);
             
-            dhandleTransitive = prepareDatahandleForIntegration(@testPreprocessingOuterfunction, ...,
+            dhandleTransitive = prepareDatahandleForIntegration(@testPreprocessingOuterfunction, ...
                 'integrator', integrator, 'options', odeoptions);
             dhandleCanonical  = prepareDatahandleForIntegration(@rhsCanonicalExample, ...
                 'integrator', integrator, 'options', odeoptions);
@@ -131,9 +131,116 @@ classdef TestPreprocessing < matlab.unittest.TestCase
             testCase.verifyGreaterThan(max(abs(y3 - y1), [], 'all'), tol, ...
                                       'Test cannot detect missing preprocessing');
         end
+
+        function testDeletesOlderFiles(testCase)
+            % test for the function removeFilesOlderThan for deleting
+            % outdated rhs files
+
+            % create temporary directory.
+            testDir = fileparts(mfilename('fullpath'));
+            tmpParent = fullfile(testDir, 'data');
+            
+            testFolder = tempname(tmpParent);
+            mkdir(testFolder);
+            
+            cleanup = onCleanup(@() rmdir(testFolder, 's'));
+                    
+            % create three dummy generated functions.
+            oldFile = fullfile(testFolder, 'oldFunction.m');
+            cutoffFile = fullfile(testFolder, 'cutoffFunction.m');
+            newFile = fullfile(testFolder, 'newFunction.m');
+        
+            createDummyFile(oldFile);
+            pause(1.1);
+            createDummyFile(cutoffFile);
+            pause(1.1);
+            createDummyFile(newFile);
+        
+            % get modification date of cutoff file.
+            info = dir(cutoffFile);
+            cutoff = info.datenum;
+        
+            % remove outdated files.
+            removeFilesOlderThan(testFolder, cutoff);
+        
+            % verify results.
+            testCase.verifyFalse(isfile(oldFile), ...
+                'Older file was not deleted.');
+        
+            testCase.verifyFalse(isfile(cutoffFile), ...
+                'File with timestamp equal to cutoff was not deleted.');
+        
+            testCase.verifyTrue(isfile(newFile), ...
+                'Newer file was incorrectly deleted.');
+        
+            clear cleanup
+        end
+
+        function testRegenerateSwitchingFunctions(testCase)
+            %
+        
+            % setup (similar to Canonical Example)
+            integrator = @ode45;
+            t0 = 0;
+            tf = 20;
+            timeinterval = [t0,tf];
+            initstates   = [1  0];
+            p            = 5.437;
+            odeoptions = odeset( 'AbsTol', 1e-20, 'RelTol', 1e-12, 'MaxStep', 1000);
+
+            % prepare rhs and generate switching functions.
+            datahandle = prepareDatahandleForIntegration(@testPreprocessingOuterfunction, 'integrator', integrator, 'options', odeoptions);
+            sol = solveODE(datahandle, timeinterval, initstates, p);
+        
+            data = datahandle.getData();
+        
+            % check that switching functions were generated.
+            folder = data.paths.preprocessed_switchingFunction;
+        
+            filesBefore = dir(fullfile(folder, '**', '*.m'));
+            filesBefore = filesBefore(~[filesBefore.isdir]);
+        
+            testCase.verifyNotEmpty(filesBefore);
+        
+            % modify rhs
+            pause(1.1);
+        
+            rhsFile = data.sourceFiles{1};
+        
+            fid = fopen(rhsFile, 'a');
+            fprintf(fid, '\n%% Modification for regeneration test\n');
+            fclose(fid);
+        
+            % verify that the modification is detected.
+            testCase.verifyGreaterThan( ...
+                getNewestSourceDate(data.sourceFiles), data.lastedited);
+        
+            % integrate again (this should trigger regeneration of sw
+            % functions)
+            sol = solveODE(datahandle, timeinterval, initstates, p);
+        
+            % check generated switching functions.
+            filesAfter = dir(fullfile(folder, '**', '*.m'));
+            filesAfter = filesAfter(~[filesAfter.isdir]);
+        
+            testCase.verifyNotEmpty(filesAfter);
+        
+            sourceDate = getNewestSourceDate(data.sourceFiles);
+        
+            for k = 1:numel(filesAfter)
+                testCase.verifyGreaterThanOrEqual( ...
+                    filesAfter(k).datenum, sourceDate);
+            end
+        end  
     end
 end
 
+
+function createDummyFile(filename)
+    fid = fopen(filename, 'w');
+    fprintf(fid, 'function dummy()\nend\n');
+    fclose(fid);
+end
 
 function [tspan, x0, p] = issueExampleSetup()
 % Time span, initial values and parameters for the example from the issue on nested functions.

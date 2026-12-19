@@ -34,12 +34,13 @@ config = makeConfig();
 rhsFilename  = prepareDatahandleForIntegration_getRhsFilename(rhs);
 preprocessed = preprocess(rhsFilename);
 
-% collect the original source files: the rhs plus every transitively called function
+% original source files: rhs and all functions it calls
 srcFiles = {fullfile(char(preprocessed.rhs_path), [rhsFilename, '.m'])};
 for i = 1:size(preprocessed.fcn, 2)
-    f = which(char(preprocessed.fcn{2,i}));
-    if endsWith(f, '.m')              % local functions have no file of their own
-        srcFiles{end+1} = f;          %#ok<AGROW>
+    origName = char(preprocessed.fcn{1, i});
+    f = which(origName);
+    if endsWith(f, '.m')
+        srcFiles{end+1} = f; %#ok<AGROW>
     end
 end
 assert(all(cellfun(@isfile, srcFiles)), 'IFDIFF:prepare:RhsNotFound', ...
@@ -50,9 +51,17 @@ datahandle = createDatahandle(preprocessed);
 data = datahandle.getData();
 data.rhsInput    = rhs;
 data.prepareArgs = varargin;
+
+% date checks for regenerating switching functions on rhs edit
 data.sourceFiles = srcFiles;
-data.lastedited  = max(cellfun(@(f) dir(f).datenum, srcFiles));
+data.lastedited  = getNewestSourceDate(srcFiles);
 datahandle.setData(data);
+
+% do not reuse generated functions that predate the last edit of any source file
+removeFilesOlderThan(data.paths.preprocessed_switchingFunction, data.lastedited);
+removeFilesOlderThan(data.paths.preprocessed_jumpFunction,      data.lastedited);
+removeFilesOlderThan(data.paths.preprocessed_modelFunction,     data.lastedited);
+
 
 % Set function handles for RHS and OutputFcn and handle varargin (odeOptions, integrator).
 prepareDatahandleForIntegration_setUpIntegrator(datahandle, varargin{:});
